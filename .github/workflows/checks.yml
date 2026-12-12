@@ -1,0 +1,68 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - run: pip install -r requirements.txt
+
+      - name: Code compiles
+        run: python -m compileall -q mix.py
+
+      - name: Interface scripts parse
+        run: |
+          node --check ui/app.js
+          node --check ui/analysis.js
+
+      - name: Translations have the same keys and placeholders
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, glob, re, sys
+          en = json.load(open("ui/i18n/en.json", encoding="utf-8"))
+          base = lambda k: re.sub(r"\.(zero|one|two|few|many|other)$", "", k)
+          marks = lambda s: sorted(set(re.findall(r"\{\w+\}", s)))
+          ref = {base(k): marks(v) for k, v in en.items()}
+          bad = 0
+          for f in sorted(glob.glob("ui/i18n/*.json")):
+              d = json.load(open(f, encoding="utf-8"))
+              missing = set(ref) - {base(k) for k in d}
+              if missing:
+                  print(f, "missing:", sorted(missing)); bad = 1
+              for k, v in d.items():
+                  if base(k) in ref and marks(v) != ref[base(k)]:
+                      print(f, k, "placeholders differ:", marks(v)); bad = 1
+          sys.exit(bad)
+          PY
+
+      - name: Installer syntax (sh)
+        if: runner.os == 'Linux'
+        run: bash -n tools/install.sh
+
+      - name: Installer syntax (PowerShell)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $e = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile("$PWD/tools/installer.ps1", [ref]$null, [ref]$e)
+          if ($e.Count) { $e; exit 1 }

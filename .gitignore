@@ -1,0 +1,20 @@
+# build output
+application/
+build/
+dist/
+*.spec
+__pycache__/
+
+# files created by the app (the user's folder ~/Music/Mix can be this folder)
+/library.json
+/library.json.tmp
+/settings.json
+/settings.json.tmp
+/bibliotheque.json*
+/Converted/
+/Lyrics/
+/Recordings/
+*.lnk
+
+# work folder
+_atelier/

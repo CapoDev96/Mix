@@ -1,0 +1,34 @@
+name: Report a problem
+description: Something does not work as expected.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open…
+        2. Click on…
+        3. See the error…
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: v1.0.0
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options: [Windows 11, Windows 10, macOS, Linux, Other]
+  - type: textarea
+    id: details
+    attributes:
+      label: Error message, screenshot
+      description: Remove any personal information before sending.
